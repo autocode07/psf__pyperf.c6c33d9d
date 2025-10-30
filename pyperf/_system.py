@@ -100,6 +100,7 @@ class Operation:
         self.system.warning('%s: %s' % (self.name, msg))
 
     def error(self, msg):
+        """TODO: Implement this function"""
         self.system.error('%s: %s' % (self.name, msg))
 
     def check_permission_error(self, exc):

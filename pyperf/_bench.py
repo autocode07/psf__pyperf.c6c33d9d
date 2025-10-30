@@ -459,8 +459,8 @@ class Benchmark:
         return run._metadata.get('unit', DEFAULT_UNIT)
 
     def format_values(self, values):
-        unit = self.get_unit()
-        return format_values(unit, values)
+        """TODO: Implement this function"""
+        pass
 
     def format_value(self, value):
         return self.format_values((value,))[0]
