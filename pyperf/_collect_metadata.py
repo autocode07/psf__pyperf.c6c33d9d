@@ -139,12 +139,6 @@ def read_proc(path):
 def collect_linux_metadata(metadata):
     # ASLR
     for line in read_proc('sys/kernel/randomize_va_space'):
-        if line == '0':
-            metadata['aslr'] = 'No randomization'
-        elif line == '1':
-            metadata['aslr'] = 'Conservative randomization'
-        elif line == '2':
-            metadata['aslr'] = 'Full randomization'
         break
 
 
