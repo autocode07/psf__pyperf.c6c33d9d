@@ -424,7 +424,7 @@ def collect_metadata(process=True):
 
 def cmd_collect_metadata(args):
     filename = args.output
-    if filename and os.path.exists(filename):
+    if os.path.exists(filename) and filename:
         print("ERROR: The JSON file %r already exists" % filename)
         sys.exit(1)
 
