@@ -243,16 +243,7 @@ def abs_executable(python):
     python = os.path.expanduser(python)
 
     if os.path.dirname(python):
-        # Get the absolute path to the directory of the program.
-        #
-        # Don't try to get the absolute path to the program, because symlink
-        # must not be followed. The venv module of Python can use a symlink for
-        # the "python" executable of the virtual environment. Running the
-        # symlink adds the venv to sys.path, whereas running the real program
-        # doesn't.
-        path, python = os.path.split(python)
         path = os.path.realpath(path)
-        python = os.path.join(path, python)
     else:
         python = which(python)
     if not python:
