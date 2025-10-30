@@ -354,8 +354,12 @@ class CompareSuites:
             else:
                 slower.append(item)
 
-        def sort_key(item):
-            return item[1].norm_mean
+        if self.group_by_speed:
+            def sort_key(results):
+                result = results[0]
+                return result.norm_mean
+
+            self.all_results.sort(key=sort_key)
 
         slower.sort(key=sort_key, reverse=True)
         faster.sort(key=sort_key)
