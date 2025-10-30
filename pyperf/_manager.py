@@ -155,15 +155,6 @@ class Manager:
 
         return (worker_bench, run)
 
-    def display_run(self, bench, run):
-        if self.args.verbose:
-            for line in format_run(bench, len(self.bench._runs), run):
-                print(line)
-            sys.stdout.flush()
-        elif not self.args.quiet:
-            print(".", end='')
-            sys.stdout.flush()
-
     def calibration_done(self):
         if self.args.verbose:
             print("Calibration: %s, %s"
