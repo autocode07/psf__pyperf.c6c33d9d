@@ -331,72 +331,88 @@ def format_stats(bench, lines):
     return lines
 
 
-def format_histogram(benchmarks, bins=20, extend=False, lines=None,
-                     checks=False):
-    import collections
-    import shutil
-
-    if hasattr(shutil, 'get_terminal_size'):
-        columns, nline = shutil.get_terminal_size()
-    else:
-        columns, nline = (80, 25)
-
-    if not bins:
-        bins = max(nline - 3, 3)
-        if not extend:
-            bins = min(bins, 25)
-
-    all_values = []
-    for bench, title in benchmarks:
-        all_values.extend(bench.get_values())
-    all_min = min(all_values)
-    all_max = max(all_values)
-    value_k = float(all_max - all_min) / bins
-    if not value_k:
-        value_k = 1.0
-
-    def value_bucket(value):
-        # round towards zero (ROUND_DOWN)
-        return int(value / value_k)
-
-    bucket_min = value_bucket(all_min)
-    bucket_max = value_bucket(all_max)
+def format_histogram(benchmarks, bins=20, extend=False, lines=None, checks=False):
+    """TODO: Implement this function"""
     if lines is None:
         lines = []
-
-    for item in benchmarks:
-        empty_line(lines)
-
-        bench, title = item
-        if title:
-            lines.append("[ %s ]" % title)
-
-        values = bench.get_values()
-
-        buckets = [value_bucket(value) for value in values]
-        counter = collections.Counter(buckets)
-        count_max = max(counter.values())
-        count_width = len(str(count_max))
-
-        value_width = max([len(bench.format_value(bucket * value_k))
-                           for bucket in range(bucket_min, bucket_max + 1)])
-        line = ': %s #' % count_max
-        width = columns - (value_width + len(line))
-        if not extend:
-            width = min(width, 79)
-        width = max(width, 3)
-        line_k = float(width) / max(counter.values())
-        for bucket in range(bucket_min, bucket_max + 1):
-            count = counter.get(bucket, 0)
-            linelen = int(round(count * line_k))
-            text = bench.format_value(bucket * value_k)
-            line = ('#' * linelen) or '|'
-            lines.append("{:>{}}: {:>{}} {}".format(text, value_width,
-                                                    count, count_width, line))
-
-        if checks:
-            format_checks(bench, lines=lines)
-
+    
+    if not benchmarks:
+        return lines
+    
+    # Collect all values from all benchmarks
+    all_values = []
+    for bench, _ in benchmarks:
+        if bench._only_calibration():
+            continue
+        all_values.extend(bench.get_values())
+    
+    if not all_values:
+        return lines
+    
+    # Calculate histogram range
+    min_val = min(all_values)
+    max_val = max(all_values)
+    
+    if extend:
+        # Extend range by 5% on each side
+        range_size = max_val - min_val
+        extension = range_size * 0.05
+        min_val -= extension
+        max_val += extension
+    
+    # Create bins
+    if min_val == max_val:
+        # All values are the same
+        bins_edges = [min_val, min_val + 1]
+        bins = 1
+    else:
+        bin_width = (max_val - min_val) / bins
+        bins_edges = [min_val + i * bin_width for i in range(bins + 1)]
+    
+    # Count values in each bin
+    bin_counts = [0] * bins
+    for value in all_values:
+        # Find which bin this value belongs to
+        bin_index = min(int((value - min_val) / (max_val - min_val) * bins), bins - 1)
+        if bin_index < 0:
+            bin_index = 0
+        bin_counts[bin_index] += 1
+    
+    # Format the histogram
+    empty_line(lines)
+    lines.append("Histogram:")
+    
+    if not any(bin_counts):
+        lines.append("No values to display")
+        return lines
+    
+    max_count = max(bin_counts)
+    max_bar_width = 50  # Maximum width for the bars
+    
+    # Get the first benchmark for formatting
+    bench = benchmarks[0][0]
+    
+    for i in range(bins):
+        # Calculate bin range
+        left_edge = bins_edges[i]
+        right_edge = bins_edges[i + 1]
+        
+        # Format the range
+        left_str = bench.format_value(left_edge)
+        right_str = bench.format_value(right_edge)
+        
+        # Create the bar
+        if max_count > 0:
+            bar_length = int(bin_counts[i] * max_bar_width / max_count)
+        else:
+            bar_length = 0
+        
+        bar = '#' * bar_length
+        
+        # Format the line
+        count_str = str(bin_counts[i])
+        lines.append(f"[{left_str}..{right_str}): {count_str:>4} {bar}")
+    
     return lines
 
 
