@@ -380,10 +380,6 @@ def _display_common_metadata(metadatas, lines):
 
         format_metadata(common_metadata, lines=lines)
 
-    for key in common_metadata:
-        for metadata in metadatas:
-            metadata.pop(key, None)
-
 
 def cmd_compare_to(args):
     from pyperf._compare import compare_suites, CompareError
