@@ -416,14 +416,6 @@ class CompareSuites:
                 print()
             self.display_not_significant(not_significant)
 
-    def list_ignored(self):
-        for suite, hidden in self.benchmarks.group_by_name_ignored():
-            if not hidden:
-                continue
-            hidden_names = [bench.get_name() for bench in hidden]
-            print("Ignored benchmarks (%s) of %s: %s"
-                  % (len(hidden), suite.filename, ', '.join(sorted(hidden_names))))
-
     def compare_geometric_mean(self, all_results):
         # use a list since two filenames can be identical,
         # even if results are different
